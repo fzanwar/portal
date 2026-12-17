@@ -56,6 +56,28 @@
   .drop small { display:block; margin-top:8px; color:var(--mute); font-size:11.5px; }
   .empty { text-align:center; color:var(--mute); padding:26px 8px; font-size:13px; }
   .sub { font-size:12px; color:var(--mute); margin:-8px 0 12px; }
+  .logo-chip { display:inline-block; background:#fff; border-radius:12px; padding:8px 14px; }
+  .logo-chip img { height:56px; display:block; }
+  .firm { font-weight:900; color:var(--blue); font-size:16px; margin:10px 0 0; }
+  .firm small { display:block; font-weight:700; font-size:11.5px; color:var(--mute); letter-spacing:.5px; }
+  header.bar .chip { background:#fff; border-radius:6px; padding:3px 6px; display:flex; }
+  header.bar .chip img { height:22px; display:block; }
+  .back { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:9px 14px; font:700 13px 'Lato',sans-serif; cursor:pointer; margin:0 0 10px; }
+  .hello { font-size:12.5px; color:var(--mute); margin:2px 0 8px; }
+  .new { display:inline-block; background:var(--red); color:#fff; font-size:10px; font-weight:900; padding:2px 6px; border-radius:10px; margin-left:6px; vertical-align:middle; letter-spacing:.5px; }
+  .drop .alt { background:var(--blue); margin-left:6px; }
+  .contact { display:flex; gap:8px; justify-content:center; margin:0 0 10px; flex-wrap:wrap; }
+  .contact a { background:#fff; border:1px solid var(--line); color:var(--blue); text-decoration:none; font-weight:700; font-size:13px; padding:9px 14px; border-radius:20px; }
+  .privacy { margin:0 0 4px; }
+  #install-box { max-width:732px; margin:0 auto 10px; width:calc(100% - 28px); text-align:center; }
+  #install-box .x { background:none !important; border:0; color:#6b7c93 !important; text-decoration:underline; cursor:pointer; font:700 11.5px 'Lato',sans-serif; margin-left:10px; text-transform:none !important; padding:0 !important; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e8ecf1; --mute:#9aa7b8; --line:#2c3748; --bg:#10161f; }
+    .card, .item, .tab, .search, .drop, .foot, .contact a, #mobile { background:#18212d !important; color:var(--ink); }
+    .card .head, .tab.on, .dl, header.bar { background:#1d4f8f !important; color:#fff !important; }
+    .tab { color:#cfe0f5; } .login p { color:var(--ink); } h2, .firm, .crumb a { color:#cfe0f5; }
+    .install { background:#18212d; color:#cfe0f5; } .foot { color:#8a97a8; } .contact a { color:#cfe0f5; }
+  }
   footer.credit { text-align:center; font-size:11px; color:#99a; padding:14px 10px calc(14px + env(safe-area-inset-bottom)); }
   .hidden { display:none !important; }
 </style>
@@ -63,7 +85,7 @@
 <body>
 
 <header class="bar" id="bar">
-  <div class="t">MK Client Portal</div>
+  <span class="chip"><img src="logo.png" alt=""></span><div class="t">MK Client Portal</div>
   <button id="btn-switch" class="hidden">Switch client</button>
   <button id="btn-out">Sign out</button>
 </header>
@@ -73,17 +95,14 @@
   <section id="view-login" class="card login">
     <div class="head">Client Login</div>
     <div class="body center">
-      <div class="emoji">📲</div>
+      <div class="logo-chip"><img src="logo.png" alt="Chartered Accountants"></div>
+      <div class="firm">M. K. Anwar &amp; Co.<small>CHARTERED ACCOUNTANTS</small></div>
       <p>Access your secure vault<br>with your registered mobile number and Google email</p>
       <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="Registered mobile number"
         style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:16px;text-align:center;margin-bottom:14px">
       <div id="gbtn" class="hidden"></div>
       <div class="msg info" id="mob-hint">Enter your 10-digit mobile number, then sign in with Google.</div>
       <div class="msg info" id="login-msg"></div>
-      <div class="install" id="install-box">
-        <div id="install-text">Install this app on your phone for one-tap access.</div>
-        <button id="btn-install" class="hidden">Install app</button>
-      </div>
     </div>
     <div class="red-dash"></div>
     <div class="foot">M. K. Anwar &amp; Co. Secure Portal</div>
@@ -98,16 +117,20 @@
 
   <!-- FILES -->
   <section id="view-files" class="hidden">
-    <h2 id="client-title"></h2>
+    <h2 id="client-title" style="margin-bottom:0"></h2>
+    <div class="hello" id="files-hello"></div>
     <div class="tabs">
-      <button class="tab on" id="tab-docs">Documents from us</button>
-      <button class="tab" id="tab-up">My uploads</button>
+      <button class="tab on" id="tab-docs">From M. K. Anwar &amp; Co</button>
+      <button class="tab" id="tab-up">Send to us</button>
     </div>
+    <button class="back hidden" id="btn-back">← Back</button>
     <div class="crumb" id="crumb"></div>
+    <input class="search hidden" id="file-search" type="search" placeholder="Search files here">
     <div id="upload-zone" class="drop hidden">
-      <button id="btn-pick">Upload files</button>
+      <button id="btn-pick">Upload files</button><button id="btn-cam" class="alt">Take photo</button>
       <small>PDF, images, Excel, Word, ZIP · up to 25 MB each</small>
       <input type="file" id="file-input" multiple hidden>
+      <input type="file" id="cam-input" accept="image/*" capture="environment" hidden>
       <div class="msg info" id="up-msg"></div>
     </div>
     <div id="file-list"></div>
@@ -115,7 +138,19 @@
   </section>
 </main>
 
-<footer class="credit">Developed by Faiz Anwar</footer>
+<div class="install" id="install-box">
+  <div id="install-text"></div>
+  <button id="btn-install" class="hidden">Install app</button><button class="x" id="btn-noinst">Not now</button>
+</div>
+<footer class="credit">
+  <div class="contact">
+    <a href="tel:+919831140809">📞 Call us</a>
+    <a href="https://wa.me/919831140809" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a href="mailto:faiz@mkanwarco.in">✉️ Email</a>
+  </div>
+  <div class="privacy">Your documents are visible only to you and M. K. Anwar &amp; Co.</div>
+  <div>Developed by Faiz Anwar</div>
+</footer>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
@@ -163,6 +198,7 @@ async function api(action, data) {
 /* ---------- Google sign-in ---------- */
 function initGoogle() {
   if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(initGoogle, 300); return; }
+  $("gbtn").textContent = "";
   google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onGoogle, auto_select: false });
   google.accounts.id.renderButton($("gbtn"), { theme:"outline", size:"large", shape:"pill", text:"signin_with", width:260 });
 }
@@ -216,11 +252,24 @@ function renderClients(q) {
 }
 
 /* ---------- files ---------- */
-function openClient(c) {
+const ICONS = { pdf:"📕", xls:"📗", xlsx:"📗", xlsm:"📗", csv:"📗", doc:"📘", docx:"📘", jpg:"🖼️", jpeg:"🖼️", png:"🖼️", zip:"🗜️", txt:"📝" };
+function ficon(n) { return ICONS[(String(n).split(".").pop() || "").toLowerCase()] || "📄"; }
+function isNew(t) { return Date.now() - new Date(t).getTime() < 7 * 864e5; }
+function yearKey(n) { const m = /(\d{4})-(\d{2})/.exec(n); return m ? parseInt(m[1], 10) : null; }
+function sortFolders(a, b) {            // non-year folders first (A-Z), then financial years, latest first
+  const ya = yearKey(a.name), yb = yearKey(b.name);
+  if (ya === null && yb === null) return a.name.localeCompare(b.name);
+  if (ya === null) return -1; if (yb === null) return 1;
+  return yb - ya || a.name.localeCompare(b.name);
+}
+function pushNav() { try { history.pushState({ mk:1 }, ""); } catch (e) {} }
+function openClient(c, fromHistory) {
   S.cid = c.key; S.cname = c.name;
   $("client-title").textContent = c.name;
+  $("files-hello").textContent = "Welcome" + (S.name ? ", " + S.name.split(" ")[0] : "");
   $("btn-switch").classList.toggle("hidden", S.clients.length <= 1);
   show("files");
+  if (S.clients.length > 1 && !fromHistory) pushNav();
   switchArea("docs");
 }
 function switchArea(area) {
@@ -230,35 +279,56 @@ function switchArea(area) {
   $("upload-zone").classList.toggle("hidden", area !== "upload");
   loadFolder("");
 }
-async function loadFolder(folderId) {
+function goUp(fromHistory) {
+  if (S.trail.length > 1) loadFolder(S.trail[S.trail.length - 2].id, fromHistory);
+  else if (S.trail.length === 1) loadFolder("", fromHistory);
+  else if (S.clients.length > 1) showClients();
+}
+async function loadFolder(folderId, noPush) {
   const list = $("file-list"); list.textContent = "";
+  $("file-search").value = "";
   setMsg("files-msg", "Loading…", "info");
   try {
     const j = await api("list", { cid:S.cid, area:S.area, folderId:folderId || undefined });
+    const deeper = !j.isRoot && !S.trail.some((t) => t.id === j.folderId);
     S.folderId = j.folderId; S.rootId = j.rootId;
     if (j.isRoot) S.trail = [];
-    else if (!S.trail.some((t) => t.id === j.folderId)) S.trail.push({ id:j.folderId, name:j.folderName });
+    else if (deeper) S.trail.push({ id:j.folderId, name:j.folderName });
     else S.trail = S.trail.slice(0, S.trail.findIndex((t) => t.id === j.folderId) + 1);
+    if (deeper && !noPush) pushNav();
+    S.items = { folders:(j.folders || []).slice().sort(sortFolders),
+                files:(j.files || []).slice().sort((a, b) => new Date(b.updated) - new Date(a.updated)) };
+    $("btn-back").classList.toggle("hidden", !S.trail.length);
+    $("file-search").classList.toggle("hidden", (S.items.folders.length + S.items.files.length) < 6);
     renderCrumb();
     setMsg("files-msg", "");
-    if (!j.folders.length && !j.files.length) list.appendChild(el("div", { class:"empty", text: S.area === "docs" ? "No documents here yet." : "Nothing uploaded yet." }));
-    j.folders.forEach((f) => list.appendChild(el("button", { class:"item", on:{ click:() => loadFolder(f.id) } }, [
-      el("span", { class:"ic", text:"📁" }), el("span", { class:"nm", text:f.name })
-    ])));
-    j.files.forEach((f) => {
-      const b = el("button", { class:"dl", text:"Download" });
-      b.addEventListener("click", () => download(f, b));
-      list.appendChild(el("div", { class:"item", style:"cursor:default" }, [
-        el("span", { class:"ic", text:"📄" }),
-        el("span", { class:"nm" }, [document.createTextNode(f.name), el("span", { class:"meta", text: size(f.size) + " · " + dstr(f.updated) })]),
-        b
-      ]));
-    });
+    renderItems("");
   } catch (e) { setMsg("files-msg", e.message, "err"); }
+}
+function renderItems(q) {
+  const list = $("file-list"); list.textContent = "";
+  q = (q || "").trim().toLowerCase();
+  const fo = S.items.folders.filter((f) => !q || f.name.toLowerCase().includes(q));
+  const fi = S.items.files.filter((f) => !q || f.name.toLowerCase().includes(q));
+  if (!fo.length && !fi.length) {
+    list.appendChild(el("div", { class:"empty", text: q ? "Nothing matches your search." : (S.area === "docs" ? "No documents here yet." : "Nothing sent yet.") }));
+    return;
+  }
+  fo.forEach((f) => list.appendChild(el("button", { class:"item", on:{ click:() => loadFolder(f.id) } }, [
+    el("span", { class:"ic", text:"📁" }), el("span", { class:"nm", text:f.name })
+  ])));
+  fi.forEach((f) => {
+    const b = el("button", { class:"dl", text:"Download" });
+    b.addEventListener("click", () => download(f, b));
+    const nm = el("span", { class:"nm" }, [document.createTextNode(f.name)]);
+    if (S.area === "docs" && isNew(f.updated)) nm.appendChild(el("span", { class:"new", text:"NEW" }));
+    nm.appendChild(el("span", { class:"meta", text: size(f.size) + " · " + dstr(f.updated) }));
+    list.appendChild(el("div", { class:"item", style:"cursor:default" }, [ el("span", { class:"ic", text:ficon(f.name) }), nm, b ]));
+  });
 }
 function renderCrumb() {
   const c = $("crumb"); c.textContent = "";
-  c.appendChild(el("a", { text: S.area === "docs" ? "Documents" : "My uploads", on:{ click:() => { S.trail = []; loadFolder(""); } } }));
+  c.appendChild(el("a", { text: S.area === "docs" ? "Home" : "Send to us", on:{ click:() => { S.trail = []; loadFolder(""); } } }));
   S.trail.forEach((t, i) => {
     c.appendChild(document.createTextNode(" › "));
     if (i === S.trail.length - 1) c.appendChild(document.createTextNode(t.name));
@@ -301,22 +371,43 @@ async function uploadFiles(files) {
 /* ---------- install prompt ---------- */
 let deferred = null;
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function noInst() { try { return localStorage.getItem("mkp_noinst") === "1"; } catch (e) { return false; } }
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault(); deferred = e;
-  if (standalone) return;
+  if (standalone || noInst()) return;
   $("install-box").style.display = "block"; $("btn-install").classList.remove("hidden");
   $("install-text").textContent = "Install this app on your phone or computer for one-tap access.";
 });
 window.addEventListener("appinstalled", () => { $("install-box").style.display = "none"; });
 $("btn-install").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("install-box").style.display = "none"; });
-if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+$("btn-noinst").addEventListener("click", () => { try { localStorage.setItem("mkp_noinst", "1"); } catch (e) {} $("install-box").style.display = "none"; });
+if (!standalone && !noInst() && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
   $("install-box").style.display = "block";
-  $("install-text").textContent = "To install on iPhone: tap the Share button in Safari, then “Add to Home Screen”.";
+  $("install-text").textContent = "To install on iPhone: tap the Share button (square with an arrow) in Safari, scroll down, tap “Add to Home Screen”, then “Add”.";
 }
 
 /* ---------- wiring ---------- */
-$("btn-out").addEventListener("click", () => { wipe(); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); show("login"); setMsg("login-msg", ""); });
+$("btn-out").addEventListener("click", () => { wipe(); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); show("login"); setMsg("login-msg", ""); initGoogle(); });
 $("btn-switch").addEventListener("click", showClients);
+$("btn-back").addEventListener("click", () => { if (history.state && history.state.mk) history.back(); else goUp(true); });
+$("file-search").addEventListener("input", (e) => renderItems(e.target.value));
+window.addEventListener("popstate", () => { if (!$("view-files").classList.contains("hidden")) goUp(true); else if (!$("view-clients").classList.contains("hidden")) {} });
+$("btn-cam").addEventListener("click", () => $("cam-input").click());
+$("cam-input").addEventListener("change", (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const d = new Date(), z = (n) => String(n).padStart(2, "0");
+  const nm = "Photo_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + ".jpg";
+  uploadFiles([new File([f], nm, { type: f.type || "image/jpeg" })]); e.target.value = "";
+});
+/* auto sign-out after 30 minutes without activity (protects shared computers) */
+let lastAct = Date.now();
+["click","keydown","touchstart","scroll","mousemove"].forEach((ev) => window.addEventListener(ev, () => { lastAct = Date.now(); }, { passive:true }));
+setInterval(() => {
+  if (S.token && Date.now() - lastAct > 30 * 60 * 1000) {
+    wipe(); show("login"); setMsg("login-msg", "You were signed out after a period of inactivity. Please sign in again.", "info");
+    if (window.google && google.accounts) { google.accounts.id.disableAutoSelect(); initGoogle(); }
+  }
+}, 60000);
 $("client-search").addEventListener("input", (e) => renderClients(e.target.value));
 $("tab-docs").addEventListener("click", () => switchArea("docs"));
 $("tab-up").addEventListener("click", () => switchArea("upload"));
