@@ -74,8 +74,11 @@
     <div class="head">Client Login</div>
     <div class="body center">
       <div class="emoji">📲</div>
-      <p>Access your secure vault<br>with your registered Google email</p>
-      <div id="gbtn"></div>
+      <p>Access your secure vault<br>with your registered mobile number and Google email</p>
+      <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="Registered mobile number"
+        style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:16px;text-align:center;margin-bottom:14px">
+      <div id="gbtn" class="hidden"></div>
+      <div class="msg info" id="mob-hint">Enter your 10-digit mobile number, then sign in with Google.</div>
       <div class="msg info" id="login-msg"></div>
       <div class="install" id="install-box">
         <div id="install-text">Install this app on your phone for one-tap access.</div>
@@ -163,14 +166,23 @@ function initGoogle() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onGoogle, auto_select: false });
   google.accounts.id.renderButton($("gbtn"), { theme:"outline", size:"large", shape:"pill", text:"signin_with", width:260 });
 }
+function cleanMobile(v) { return String(v || "").replace(/\D/g, "").slice(-10); }
+function mobileOk() { return cleanMobile($("mobile").value).length === 10 && String($("mobile").value).replace(/\D/g, "").length >= 10; }
+function refreshMobile() {
+  const ok = mobileOk();
+  $("gbtn").classList.toggle("hidden", !ok);
+  $("mob-hint").classList.toggle("hidden", ok);
+  if (ok) { try { localStorage.setItem("mkp_mobile", cleanMobile($("mobile").value)); } catch (e) {} }
+}
 async function onGoogle(resp) {
+  if (!mobileOk()) { setMsg("login-msg", "Please enter your 10-digit mobile number.", "err"); return; }
   setMsg("login-msg", "Signing in…", "info");
   try {
-    const j = await api("login", { idToken: resp.credential });
+    const j = await api("login", { idToken: resp.credential, mobile: cleanMobile($("mobile").value) });
     S.token = j.token; S.name = j.name; S.email = j.email; S.clients = j.clients; save();
     setMsg("login-msg", "");
     afterLogin();
-  } catch (e) { setMsg("login-msg", e.message, "err"); }
+  } catch (e) { setMsg("login-msg", e.message + " If you have another Google account, tap the Google button and choose that account.", "err"); }
 }
 function afterLogin() {
   if (S.clients.length === 1) openClient(S.clients[0]);
@@ -316,6 +328,9 @@ const dz = $("upload-zone");
 dz.addEventListener("drop", (e) => e.dataTransfer.files.length && uploadFiles(e.dataTransfer.files));
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+try { $("mobile").value = localStorage.getItem("mkp_mobile") || ""; } catch (e) {}
+$("mobile").addEventListener("input", refreshMobile);
+refreshMobile();
 load();
 if (S.token && S.clients.length) afterLogin(); else { show("login"); initGoogle(); }
 </script>
