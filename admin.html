@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>MK Admin</title>
+<meta name="theme-color" content="#0b5cad">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#0b5cad; --red:#cc0000; --ink:#222; --mute:#6b7785; --line:#e1e6ec; --bg:#f3f6f9; --ok:#1d7a3b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:'Lato',system-ui,sans-serif; font-size:15px; }
+  body { min-height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--blue); color:#fff; display:none; align-items:center; gap:10px; padding:10px 16px; }
+  header .t { flex:1; font-weight:900; letter-spacing:1px; text-transform:uppercase; font-size:13px; }
+  header .who { font-size:12px; opacity:.85; }
+  header button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:6px; padding:8px 12px; font:700 12px 'Lato',sans-serif; cursor:pointer; }
+  nav { display:none; gap:6px; background:#fff; border-bottom:1px solid var(--line); padding:8px 12px; overflow-x:auto; position:sticky; top:0; z-index:5; }
+  nav button { border:0; background:none; padding:10px 14px; border-radius:8px; font:700 14px 'Lato',sans-serif; color:var(--blue); cursor:pointer; white-space:nowrap; }
+  nav button.on { background:var(--blue); color:#fff; }
+  main { flex:1; width:100%; max-width:980px; margin:0 auto; padding:16px 14px 30px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+  h2 { margin:0 0 10px; font-size:17px; color:var(--blue); }
+  h3 { margin:0 0 8px; font-size:14px; color:var(--blue); }
+  input[type=text], input[type=search], input[type=email], input[type=tel], select, textarea { width:100%; padding:11px; border:1.5px solid var(--line); border-radius:8px; font:400 15px 'Lato',sans-serif; background:#fff; color:var(--ink); }
+  textarea { min-height:84px; resize:vertical; }
+  label.f { display:block; font-weight:700; font-size:12.5px; color:var(--mute); margin:12px 0 4px; }
+  .btn { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:11px 16px; font:700 14px 'Lato',sans-serif; cursor:pointer; }
+  .btn.alt { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+  .btn.red { background:var(--red); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  a.btn { display:inline-block; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > .grow { flex:1; min-width:200px; }
+  .msg { margin:10px 0 0; font-weight:700; font-size:13.5px; } .msg.err { color:var(--red); } .msg.ok { color:var(--ok); } .msg.info { color:var(--mute); }
+  .res { display:flex; gap:10px; align-items:flex-start; padding:11px 8px; border-bottom:1px solid var(--line); }
+  .res:last-child { border-bottom:0; }
+  .res .nm { font-weight:900; cursor:pointer; } .res .nm:hover { color:var(--blue); text-decoration:underline; }
+  .res .sub { font-size:12.5px; color:var(--mute); margin-top:2px; word-break:break-word; }
+  .res input[type=checkbox] { width:20px; height:20px; margin-top:2px; }
+  .chip { display:inline-block; background:#eef4fb; color:var(--blue); border-radius:12px; padding:2px 9px; font-size:12px; font-weight:700; margin:2px 4px 2px 0; }
+  .chip.warn { background:#fff1f1; color:var(--red); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:640px) { .two { grid-template-columns:1fr; } }
+  .login { max-width:360px; margin:8vh auto 0; text-align:center; }
+  .login img { height:60px; background:#fff; border-radius:10px; padding:8px 12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td, th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--mute); font-size:12px; }
+  .hidden { display:none !important; }
+  .count { color:var(--mute); font-size:13px; margin:0 0 6px; }
+  footer { text-align:center; font-size:11.5px; color:#99a; padding:14px; }
+  details { border-bottom:1px solid var(--line); padding:8px 0; } summary { cursor:pointer; font-weight:700; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e8ecf1; --mute:#9aa7b8; --line:#2c3748; --bg:#10161f; }
+    .card, nav, input, select, textarea, .btn.alt { background:#18212d !important; color:var(--ink); }
+    .chip { background:#1f2f45; color:#cfe0f5; } h2, h3, nav button { color:#cfe0f5; } nav button.on { color:#fff; }
+  }
+</style>
+</head>
+<body>
+
+<header id="bar">
+  <div class="t">MK Admin</div><div class="who" id="who"></div><button id="btn-out">Sign out</button>
+</header>
+<nav id="tabs">
+  <button data-t="clients" class="on">Clients</button>
+  <button data-t="acct">Accountants</button>
+  <button data-t="uploads">Recent uploads</button>
+  <button data-t="log">Portal log</button>
+  <button data-t="checks">Data checks</button>
+</nav>
+
+<main>
+  <!-- LOGIN -->
+  <section id="v-login" class="card login">
+    <img src="logo.png" alt="">
+    <h2 style="margin-top:12px">Admin sign-in</h2>
+    <p class="msg info" style="margin:0 0 14px">M. K. Anwar &amp; Co. client portal. Only the administrator account can enter.</p>
+    <div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>
+    <div class="msg info" id="login-msg"></div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section id="v-clients" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div class="grow"><input type="search" id="q" placeholder="Search name, PAN, mobile, email, group…" autocomplete="off"></div>
+        <button class="btn" id="btn-search">Search</button>
+      </div>
+      <div class="msg info" id="search-msg"></div>
+    </div>
+    <div class="two">
+      <div class="card" id="results-card">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Results</h2>
+          <span><button class="btn alt" id="btn-selall">Select all shown</button></span></div>
+        <div class="count" id="res-count"></div>
+        <div id="results"></div>
+      </div>
+      <div class="card hidden" id="detail">
+        <h2 id="d-name"></h2>
+        <div class="count" id="d-sub"></div>
+        <label class="f">Primary contact person</label><input type="text" id="d-contact">
+        <label class="f">Group</label><input type="text" id="d-group">
+        <label class="f">Email ids (one per line)</label><textarea id="d-emails"></textarea>
+        <label class="f">Mobile numbers (one per line)</label><textarea id="d-mobiles"></textarea>
+        <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="d-share" checked style="width:auto"> Give Drive access to newly added emails</label>
+        <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d-unshare" style="width:auto"> Remove Drive access of removed emails</label>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="btn-save">Save</button>
+          <a class="btn alt" id="d-link" target="_blank" rel="noopener" style="text-decoration:none">Open Drive folder</a>
+        </div>
+        <div class="msg info" id="d-msg"></div>
+        <div class="count" style="margin-top:8px">Name and PAN cannot be changed here, because the Drive folder is named after them.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNTANTS -->
+  <section id="v-acct" class="hidden">
+    <div class="card">
+      <h2>Give or remove access for an accountant (or a second client email)</h2>
+      <div class="two">
+        <div><label class="f">Email id</label><input type="email" id="a-email" placeholder="accountant@gmail.com"></div>
+        <div><label class="f">Mobile number (optional)</label><input type="tel" id="a-mobile" placeholder="10-digit mobile"></div>
+      </div>
+      <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="a-share" checked style="width:auto"> When adding: give Drive access (view on the client folder, edit on 02)</label>
+      <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a-unshare" style="width:auto"> When removing: also remove Drive access</label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="btn-aadd">Add to selected clients</button>
+        <button class="btn red" id="btn-arem">Remove from selected clients</button>
+        <button class="btn alt" id="btn-afind">Show this email’s clients</button>
+      </div>
+      <div class="msg info" id="a-msg"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Selected clients (<span id="sel-n">0</span>)</h2><button class="btn alt" id="btn-selclear">Clear selection</button></div>
+      <div class="count">Tick clients in the Clients tab. Your selection stays while you search again.</div>
+      <div id="sel-list"></div>
+    </div>
+  </section>
+
+  <!-- UPLOADS -->
+  <section id="v-uploads" class="hidden">
+    <div class="card">
+      <div class="row"><h2 style="margin:0;flex:1">Files in clients’ upload folders</h2>
+        <select id="u-days" style="width:auto"><option value="3">Last 3 days</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select>
+        <button class="btn" id="btn-uploads">Show</button></div>
+      <div class="msg info" id="u-msg"></div>
+      <div id="u-list"></div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section id="v-log" class="hidden">
+    <div class="card">
+      <div class="row">
+        <select id="l-filter" style="width:auto"><option value="">All</option><option>LOGIN</option><option>LOGIN_FAIL</option><option>UPLOAD</option><option>DOWNLOAD</option><option>DENIED</option><option>LOCKED</option><option>ERROR</option><option>ADMIN_LOGIN</option><option>ADMIN_DENIED</option></select>
+        <div class="grow"><input type="search" id="l-q" placeholder="Filter by email or detail"></div>
+        <button class="btn" id="btn-log">Show</button>
+      </div>
+      <div class="msg info" id="l-msg"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Email</th><th>Action</th><th>Detail</th></tr></thead><tbody id="l-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- CHECKS -->
+  <section id="v-checks" class="hidden">
+    <div class="card">
+      <div class="row"><h2 style="margin:0;flex:1">Data checks on Sheet1</h2><button class="btn" id="btn-checks">Run checks</button></div>
+      <div class="msg info" id="c-msg"></div>
+      <div id="c-list"></div>
+    </div>
+  </section>
+</main>
+<footer>Developed by Faiz Anwar</footer>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+"use strict";
+/* ====== SETTINGS: same two values as index.html ====== */
+const API = "https://script.google.com/macros/s/AKfycbzQqsI-aBxfdeSR7TSqGl7avALTfBRSuxC91SmB_V7lmdtMDZA4PP2moMCGsF6OuDo/exec";
+const CLIENT_ID = "87483137518-al2g2huk3jcnno2net87m8uukhqsrduk.apps.googleusercontent.com";
+/* ===================================================== */
+const $ = (id) => document.getElementById(id);
+const A = { token:"", email:"", rows:[], cur:null, sel:{} };       // sel: row -> {row,pan,name}
+
+function el(tag, props, kids) {
+  const e = document.createElement(tag);
+  Object.keys(props || {}).forEach((k) => { if (k === "text") e.textContent = props[k]; else if (k === "on") Object.keys(props.on).forEach((ev) => e.addEventListener(ev, props.on[ev])); else e.setAttribute(k, props[k]); });
+  (kids || []).forEach((c) => e.appendChild(c));
+  return e;
+}
+function msg(id, text, kind) { const m = $(id); m.textContent = text || ""; m.className = "msg " + (kind || "info"); }
+function when(t) { const d = new Date(t), z = (n) => String(n).padStart(2, "0"); return z(d.getDate()) + "-" + z(d.getMonth() + 1) + "-" + d.getFullYear() + " " + z(d.getHours()) + ":" + z(d.getMinutes()); }
+function lines(s) { return String(s || "").split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean); }
+
+async function api(action, data) {
+  let r;
+  try { r = await fetch(API, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action:action, token:A.token }, data || {})) }); }
+  catch (e) { throw new Error("No internet connection. Please try again."); }
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error("The server did not respond properly. Please try again."); }
+  if (!j.ok) {
+    if (/session expired/i.test(j.error || "")) { signOut(); msg("login-msg", "Session expired. Please sign in again.", "err"); }
+    throw new Error(j.error || "Something went wrong.");
+  }
+  return j;
+}
+
+/* ---------- sign-in ---------- */
+function initGoogle() {
+  if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(initGoogle, 300); return; }
+  $("gbtn").textContent = "";
+  google.accounts.id.initialize({ client_id:CLIENT_ID, callback:onGoogle, auto_select:false });
+  google.accounts.id.renderButton($("gbtn"), { theme:"outline", size:"large", shape:"pill", width:260 });
+}
+async function onGoogle(resp) {
+  msg("login-msg", "Signing in…", "info");
+  try {
+    const j = await api("adminLogin", { idToken:resp.credential });
+    A.token = j.token; A.email = j.email;
+    try { sessionStorage.setItem("mka", JSON.stringify({ t:j.token, e:j.email, x:Date.now() + 7.5 * 3600000 })); } catch (e) {}
+    enter();
+  } catch (e) { msg("login-msg", e.message, "err"); }
+}
+function enter() {
+  $("v-login").classList.add("hidden"); $("bar").style.display = "flex"; $("tabs").style.display = "flex";
+  $("who").textContent = A.email;
+  tab("clients"); runSearch();
+}
+function signOut() {
+  A.token = ""; A.rows = []; A.cur = null; A.sel = {}; renderSel();
+  try { sessionStorage.removeItem("mka"); } catch (e) {}
+  $("bar").style.display = "none"; $("tabs").style.display = "none";
+  ["clients","acct","uploads","log","checks"].forEach((t) => $("v-" + t).classList.add("hidden"));
+  $("v-login").classList.remove("hidden");
+  if (window.google && google.accounts) { google.accounts.id.disableAutoSelect(); initGoogle(); }
+}
+function tab(t) {
+  ["clients","acct","uploads","log","checks"].forEach((x) => $("v-" + x).classList.toggle("hidden", x !== t));
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+  if (t === "acct") renderSel();
+}
+
+/* ---------- clients ---------- */
+async function runSearch(q) {
+  if (q === undefined) q = $("q").value;
+  msg("search-msg", "Searching…", "info");
+  try {
+    const j = await api("adminSearch", { q:q });
+    A.rows = j.rows;
+    msg("search-msg", "");
+    $("res-count").textContent = j.recent ? "Newest clients (" + j.total + " in the sheet). Type above to search."
+      : j.total + " match" + (j.total === 1 ? "" : "es") + (j.total > j.shown ? ", showing the first " + j.shown : "");
+    renderResults();
+  } catch (e) { msg("search-msg", e.message, "err"); }
+}
+function renderResults() {
+  const box = $("results"); box.textContent = "";
+  if (!A.rows.length) { box.appendChild(el("div", { class:"count", text:"No client found." })); return; }
+  A.rows.forEach((r) => {
+    const cb = el("input", { type:"checkbox" }); cb.checked = !!A.sel[r.row];
+    cb.addEventListener("change", () => { if (cb.checked) A.sel[r.row] = { row:r.row, pan:r.pan, name:r.name }; else delete A.sel[r.row]; renderSel(); });
+    const chips = [];
+    if (!r.emails.length) chips.push(el("span", { class:"chip warn", text:"no email" })); else chips.push(el("span", { class:"chip", text:r.emails.length + " email" + (r.emails.length > 1 ? "s" : "") }));
+    if (!r.mobiles.length) chips.push(el("span", { class:"chip warn", text:"no mobile" })); else chips.push(el("span", { class:"chip", text:r.mobiles.length + " mobile" + (r.mobiles.length > 1 ? "s" : "") }));
+    box.appendChild(el("div", { class:"res" }, [ cb, el("div", {}, [
+      el("div", { class:"nm", text:r.name, on:{ click:() => openClient(r) } }),
+      el("div", { class:"sub", text:r.pan + (r.group ? " · " + r.group : "") }),
+      el("div", {}, chips)
+    ]) ]));
+  });
+}
+function openClient(r) {
+  A.cur = r;
+  $("detail").classList.remove("hidden");
+  $("d-name").textContent = r.name;
+  $("d-sub").textContent = r.pan + " · sheet row " + r.row;
+  $("d-contact").value = r.contact; $("d-group").value = r.group;
+  $("d-emails").value = r.emails.join("\n"); $("d-mobiles").value = r.mobiles.join("\n");
+  const l = $("d-link"); if (r.link) { l.setAttribute("href", r.link); l.classList.remove("hidden"); } else l.classList.add("hidden");
+  msg("d-msg", "");
+  $("detail").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+async function saveClient() {
+  if (!A.cur) return;
+  const b = $("btn-save"); b.disabled = true; msg("d-msg", "Saving…", "info");
+  try {
+    const j = await api("adminSave", { row:A.cur.row, pan:A.cur.pan, contact:$("d-contact").value, group:$("d-group").value,
+      emails:lines($("d-emails").value), mobiles:lines($("d-mobiles").value), share:$("d-share").checked, unshare:$("d-unshare").checked });
+    A.cur = j.row;
+    A.rows = A.rows.map((r) => (r.row === j.row.row ? j.row : r)); renderResults(); openClientQuiet(j.row);
+    let t = "Saved.";
+    if (j.shared.done.length) t += " Drive access given to: " + j.shared.done.join(", ") + ".";
+    if (j.unshared.done.length) t += " Drive access removed from: " + j.unshared.done.join(", ") + ".";
+    const bad = j.shared.failed.concat(j.unshared.failed);
+    msg("d-msg", bad.length ? t + " Problems: " + bad.join("; ") : t, bad.length ? "err" : "ok");
+  } catch (e) { msg("d-msg", e.message, "err"); }
+  b.disabled = false;
+}
+function openClientQuiet(r) { $("d-emails").value = r.emails.join("\n"); $("d-mobiles").value = r.mobiles.join("\n"); $("d-contact").value = r.contact; $("d-group").value = r.group; }
+
+/* ---------- accountants ---------- */
+function renderSel() {
+  const keys = Object.keys(A.sel); $("sel-n").textContent = keys.length;
+  const box = $("sel-list"); box.textContent = "";
+  keys.forEach((k) => { const s = A.sel[k];
+    box.appendChild(el("div", { class:"res" }, [ el("div", { style:"flex:1" }, [ el("div", { class:"nm", text:s.name }), el("div", { class:"sub", text:s.pan }) ]),
+      el("button", { class:"btn alt", text:"Remove", on:{ click:() => { delete A.sel[k]; renderSel(); renderResults(); } } }) ])); });
+}
+async function bulk(mode) {
+  const keys = Object.keys(A.sel).map((k) => A.sel[k]);
+  const email = $("a-email").value.trim(), mobile = $("a-mobile").value.trim();
+  if (!keys.length) { msg("a-msg", "Select clients first (Clients tab, tick the boxes).", "err"); return; }
+  if (!email && !mobile) { msg("a-msg", "Enter an email, a mobile number, or both.", "err"); return; }
+  if (!confirm((mode === "add" ? "ADD " : "REMOVE ") + [email, mobile].filter(Boolean).join(" and ") + (mode === "add" ? " to " : " from ") + keys.length + " client(s)?")) return;
+  ["btn-aadd","btn-arem","btn-afind"].forEach((i) => $(i).disabled = true);
+  const tot = { changed:0, unchanged:0, skipped:[], fails:[] };
+  try {
+    for (let i = 0; i < keys.length; i += 20) {
+      msg("a-msg", "Working… " + Math.min(i + 20, keys.length) + " of " + keys.length, "info");
+      const j = await api("adminBulk", { mode:mode, email:email, mobile:mobile, rows:keys.slice(i, i + 20), share:$("a-share").checked, unshare:$("a-unshare").checked });
+      tot.changed += j.changed; tot.unchanged += j.unchanged; tot.skipped = tot.skipped.concat(j.skipped); tot.fails = tot.fails.concat(j.shareFailed);
+    }
+    let t = "Done. " + tot.changed + " changed, " + tot.unchanged + " already up to date.";
+    if (tot.skipped.length) t += " Skipped: " + tot.skipped.join("; ") + ".";
+    if (tot.fails.length) t += " Drive problems: " + tot.fails.join("; ") + ".";
+    msg("a-msg", t, tot.skipped.length || tot.fails.length ? "err" : "ok");
+    runSearch();
+  } catch (e) { msg("a-msg", "Stopped: " + e.message + " (" + tot.changed + " changed before this).", "err"); }
+  ["btn-aadd","btn-arem","btn-afind"].forEach((i) => $(i).disabled = false);
+}
+
+/* ---------- uploads / log / checks ---------- */
+async function loadUploads() {
+  msg("u-msg", "Looking through Drive… this can take up to a minute.", "info"); $("u-list").textContent = ""; $("btn-uploads").disabled = true;
+  try {
+    const j = await api("adminUploads", { days:Number($("u-days").value) });
+    msg("u-msg", j.files.length ? j.total + " file(s) in the last " + j.days + " days" + (j.capped ? " (list may be incomplete, try fewer days)" : "") : "Nothing new in the last " + j.days + " days.", "info");
+    j.files.forEach((f) => $("u-list").appendChild(el("div", { class:"res" }, [ el("div", { style:"flex:1" }, [
+      el("div", { class:"nm", text:f.name, on:{ click:() => window.open(f.url, "_blank", "noopener") } }),
+      el("div", { class:"sub", text:f.client + " · " + when(f.updated) + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB" }) ]) ])));
+  } catch (e) { msg("u-msg", e.message, "err"); }
+  $("btn-uploads").disabled = false;
+}
+async function loadLog() {
+  msg("l-msg", "Loading…", "info"); const body = $("l-body"); body.textContent = "";
+  try {
+    const j = await api("adminLog", { filter:$("l-filter").value, q:$("l-q").value });
+    msg("l-msg", j.entries.length ? "Newest first. Showing " + j.entries.length + " entries from the last 600." : "No entries.", "info");
+    j.entries.forEach((x) => body.appendChild(el("tr", {}, [ el("td", { text:when(x.t) }), el("td", { text:x.email }), el("td", { text:x.action }), el("td", { text:x.detail }) ])));
+  } catch (e) { msg("l-msg", e.message, "err"); }
+}
+async function loadChecks() {
+  msg("c-msg", "Checking…", "info"); $("c-list").textContent = "";
+  try {
+    const j = await api("adminChecks", {});
+    msg("c-msg", j.clients + " clients checked.", "ok");
+    j.checks.forEach((c) => {
+      const d = el("details", {}, [ el("summary", { text:c.label + " — " + c.count }) ]);
+      if (!c.count) d.querySelector("summary").textContent = c.label + " — none ✓";
+      c.rows.forEach((r) => d.appendChild(el("div", { class:"res" }, [ el("div", { class:"nm", text:r.name || "(no name)", on:{ click:() => { tab("clients"); $("q").value = r.pan || r.name; runSearch(); } } }), el("div", { class:"sub", text:r.pan + " · row " + r.row }) ])));
+      if (c.count > c.rows.length) d.appendChild(el("div", { class:"count", text:"Showing the first " + c.rows.length + "." }));
+      $("c-list").appendChild(d);
+    });
+  } catch (e) { msg("c-msg", e.message, "err"); }
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.t)));
+$("btn-out").addEventListener("click", signOut);
+$("btn-search").addEventListener("click", () => runSearch());
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+$("btn-save").addEventListener("click", saveClient);
+$("btn-selall").addEventListener("click", () => { A.rows.forEach((r) => { A.sel[r.row] = { row:r.row, pan:r.pan, name:r.name }; }); renderResults(); renderSel(); });
+$("btn-selclear").addEventListener("click", () => { A.sel = {}; renderSel(); renderResults(); });
+$("btn-aadd").addEventListener("click", () => bulk("add"));
+$("btn-arem").addEventListener("click", () => bulk("remove"));
+$("btn-afind").addEventListener("click", () => { const m = $("a-email").value.trim() || $("a-mobile").value.trim(); if (!m) { msg("a-msg", "Enter the email or mobile first.", "err"); return; } tab("clients"); $("q").value = m; runSearch(); });
+$("btn-uploads").addEventListener("click", loadUploads);
+$("btn-log").addEventListener("click", loadLog);
+$("btn-checks").addEventListener("click", loadChecks);
+
+let saved = null;
+try { saved = JSON.parse(sessionStorage.getItem("mka") || "null"); } catch (e) {}
+if (saved && saved.t && saved.x > Date.now()) { A.token = saved.t; A.email = saved.e; enter(); } else initGoogle();
+</script>
+</body>
+</html>
