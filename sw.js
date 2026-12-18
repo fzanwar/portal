@@ -1,6 +1,6 @@
 // MK Client Portal - service worker. Developed by Faiz Anwar
 // Caches only the app shell. Client data is never cached. Bump VERSION to force an update.
-const VERSION = "mk-portal-v3";
+const VERSION = "mk-portal-v5";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo.png"];
 
 self.addEventListener("install", (e) => {

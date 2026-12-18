@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MK Client Portal</title>
-<meta name="theme-color" content="#003366">
+<meta name="theme-color" content="#0b5cad">
 <meta name="description" content="Secure client portal of M. K. Anwar &amp; Co.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="MK Portal">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-  :root { --blue:#003366; --red:#cc0000; --ink:#222; --mute:#777; --line:#e6e9ee; --bg:#f3f6f9; }
+  :root { --blue:#0b5cad; --red:#cc0000; --ink:#222; --mute:#777; --line:#e6e9ee; --bg:#f3f6f9; }
   * { box-sizing:border-box; }
   html,body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:'Lato',system-ui,sans-serif; }
-  body { min-height:100vh; display:flex; flex-direction:column; }
+  body { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
   header.bar { background:var(--blue); color:#fff; display:none; align-items:center; gap:10px; padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top)); }
   header.bar .t { font-weight:900; font-size:13px; letter-spacing:1.2px; text-transform:uppercase; flex:1; }
   header.bar button { background:rgba(255,255,255,.15); color:#fff; border:0; border-radius:6px; padding:7px 10px; font:700 12px 'Lato',sans-serif; cursor:pointer; }
@@ -25,9 +25,13 @@
   .card .head { background:var(--blue); color:#fff; padding:14px; text-align:center; font-weight:900; font-size:12px; letter-spacing:1.2px; text-transform:uppercase; }
   .card .body { padding:22px 18px; }
   .center { text-align:center; }
-  .login { max-width:330px; margin:6vh auto 0; }
+  .login { max-width:360px; width:100%; margin:4vh auto 0; }
   .login .emoji { font-size:48px; }
   .login p { margin:8px 0 16px; font-weight:700; color:#333; line-height:1.4; }
+  .card .head { border-bottom:3px solid var(--red); }
+  .tag3 { margin:12px 0 14px; font-weight:700; color:#333; line-height:1.55; font-size:clamp(14px,4.2vw,16px); }
+  .tag3 span { display:block; white-space:nowrap; }
+  .ok-hint { color:#1d7a3b !important; }
   .red-dash { width:40px; height:4px; background:var(--red); border-radius:2px; margin:14px auto; }
   .foot { text-align:center; color:#999; font-size:11px; font-weight:700; padding:10px; background:#f9f9f9; border-top:1px solid var(--line); }
   #gbtn { display:flex; justify-content:center; min-height:44px; }
@@ -74,9 +78,44 @@
   @media (prefers-color-scheme: dark) {
     :root { --ink:#e8ecf1; --mute:#9aa7b8; --line:#2c3748; --bg:#10161f; }
     .card, .item, .tab, .search, .drop, .foot, .contact a, #mobile { background:#18212d !important; color:var(--ink); }
-    .card .head, .tab.on, .dl, header.bar { background:#1d4f8f !important; color:#fff !important; }
+    .card .head, .tab.on, .dl, header.bar { background:#2467b8 !important; color:#fff !important; }
     .tab { color:#cfe0f5; } .login p { color:var(--ink); } h2, .firm, .crumb a { color:#cfe0f5; }
     .install { background:#18212d; color:#cfe0f5; } .foot { color:#8a97a8; } .contact a { color:#cfe0f5; }
+  }
+  @media (max-width:480px) {
+    main { padding:10px 10px 18px; }
+    .login .body { padding:18px 14px; }
+    .item { padding:14px 12px; } .dl { padding:11px 14px; font-size:13px; }
+    .tab { padding:13px 6px; font-size:13px; } .search { font-size:16px; padding:13px; }
+    .back { padding:12px 16px; } header.bar .t { font-size:11.5px; letter-spacing:.8px; }
+    header.bar button { padding:9px 10px; }
+    .drop button { padding:13px 14px; font-size:12.5px; } .drop .alt { margin:8px 0 0; }
+    .contact a { flex:1; text-align:center; padding:11px 8px; }
+  }
+  #install-box.prompt { background:var(--blue); color:#fff; border:0; border-radius:12px; padding:14px; font-size:13.5px; font-weight:700; line-height:1.45; }
+  #install-box.prompt button#btn-install { background:#fff; color:var(--blue); margin-top:10px; padding:11px 18px; border:0; border-radius:8px; font:900 13px 'Lato',sans-serif; }
+  #install-box.prompt .x { color:#cfe0f5 !important; }
+  .go { width:100%; background:var(--blue); color:#fff; border:0; border-radius:12px; padding:16px; font:900 18px 'Lato',sans-serif; cursor:pointer; box-shadow:0 4px 12px rgba(11,92,173,.35); }
+  .go:active { transform:scale(.98); }
+  #install-box { margin-top:10px; }
+  @media (max-width:600px) {
+    body { font-size:17px; }
+    header.bar .t { font-size:14px; } header.bar button { font-size:14px; padding:11px 12px; }
+    .card .head { font-size:15px; padding:16px; }
+    .tag3 { font-size:clamp(16px,4.8vw,20px); }
+    #mobile { font-size:22px !important; padding:16px !important; letter-spacing:1px; }
+    .msg { font-size:15.5px; }
+    h2 { font-size:20px; } .hello { font-size:15px; }
+    .item { font-size:17px; padding:16px 14px; } .item .ic { font-size:28px; } .item .meta { font-size:13.5px; }
+    .dl { font-size:15px; padding:13px 16px; }
+    .tab { font-size:15.5px; padding:15px 6px; }
+    .crumb { font-size:15px; } .back { font-size:16px; padding:13px 18px; }
+    .search { font-size:17px !important; }
+    .drop button { font-size:15px; padding:15px 16px; } .drop small { font-size:13.5px; }
+    .contact a { font-size:15.5px; padding:13px 8px; }
+    footer.credit { font-size:13px; } .empty { font-size:15.5px; }
+    #install-box.prompt { font-size:16px; } #install-box.prompt button#btn-install { font-size:17px; padding:14px 22px; width:100%; }
+    .new { font-size:11px; }
   }
   footer.credit { text-align:center; font-size:11px; color:#99a; padding:14px 10px calc(14px + env(safe-area-inset-bottom)); }
   .hidden { display:none !important; }
@@ -90,6 +129,11 @@
   <button id="btn-out">Sign out</button>
 </header>
 
+<div class="install prompt" id="install-box">
+  <div id="install-text"></div>
+  <button id="btn-install" class="hidden">Install app</button><button class="x" id="btn-noinst">Not now</button>
+</div>
+
 <main>
   <!-- LOGIN -->
   <section id="view-login" class="card login">
@@ -97,14 +141,14 @@
     <div class="body center">
       <div class="logo-chip"><img src="logo.png" alt="Chartered Accountants"></div>
       <div class="firm">M. K. Anwar &amp; Co.<small>CHARTERED ACCOUNTANTS</small></div>
-      <p>Access your secure vault<br>with your registered mobile number and Google email</p>
+      <p class="tag3"><span>Access your secure vault</span><span>using your registered mobile</span><span>number and Google account</span></p>
       <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="Registered mobile number"
         style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:16px;text-align:center;margin-bottom:14px">
-      <div id="gbtn" class="hidden"></div>
-      <div class="msg info" id="mob-hint">Enter your 10-digit mobile number, then sign in with Google.</div>
+      <div class="msg info" id="mob-hint">Enter your 10-digit mobile number first.</div>
+      <button id="btn-go" class="go hidden">Continue with Google</button>
+      <div id="gbtn" class="hidden" style="margin-top:12px"></div>
       <div class="msg info" id="login-msg"></div>
     </div>
-    <div class="red-dash"></div>
     <div class="foot">M. K. Anwar &amp; Co. Secure Portal</div>
   </section>
 
@@ -138,14 +182,10 @@
   </section>
 </main>
 
-<div class="install" id="install-box">
-  <div id="install-text"></div>
-  <button id="btn-install" class="hidden">Install app</button><button class="x" id="btn-noinst">Not now</button>
-</div>
 <footer class="credit">
   <div class="contact">
     <a href="tel:+919831140809">📞 Call us</a>
-    <a href="https://wa.me/919831140809" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a href="https://wa.me/919831140809?text=Hello%2C%20I%20need%20help%20with%20the%20M.%20K.%20Anwar%20%26%20Co%20client%20portal." target="_blank" rel="noopener">💬 WhatsApp</a>
     <a href="mailto:faiz@mkanwarco.in">✉️ Email</a>
   </div>
   <div class="privacy">Your documents are visible only to you and M. K. Anwar &amp; Co.</div>
@@ -202,12 +242,15 @@ function initGoogle() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onGoogle, auto_select: false });
   google.accounts.id.renderButton($("gbtn"), { theme:"outline", size:"large", shape:"pill", text:"signin_with", width:260 });
 }
+let FB = false;   // true when Google’s own button must be shown as a fallback
 function cleanMobile(v) { return String(v || "").replace(/\D/g, "").slice(-10); }
 function mobileOk() { return cleanMobile($("mobile").value).length === 10 && String($("mobile").value).replace(/\D/g, "").length >= 10; }
 function refreshMobile() {
   const ok = mobileOk();
-  $("gbtn").classList.toggle("hidden", !ok);
-  $("mob-hint").classList.toggle("hidden", ok);
+  $("btn-go").classList.toggle("hidden", !ok);
+  $("gbtn").classList.toggle("hidden", !(ok && FB));
+  $("mob-hint").textContent = ok ? "✔ Number entered. Tap “Continue with Google” and choose your account." : "Enter your 10-digit mobile number first.";
+  $("mob-hint").classList.toggle("ok-hint", ok);
   if (ok) { try { localStorage.setItem("mkp_mobile", cleanMobile($("mobile").value)); } catch (e) {} }
 }
 async function onGoogle(resp) {
@@ -376,14 +419,21 @@ window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault(); deferred = e;
   if (standalone || noInst()) return;
   $("install-box").style.display = "block"; $("btn-install").classList.remove("hidden");
-  $("install-text").textContent = "Install this app on your phone or computer for one-tap access.";
+  $("install-text").textContent = "📲 Install this app on your phone for one-tap access.";
 });
 window.addEventListener("appinstalled", () => { $("install-box").style.display = "none"; });
 $("btn-install").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("install-box").style.display = "none"; });
 $("btn-noinst").addEventListener("click", () => { try { localStorage.setItem("mkp_noinst", "1"); } catch (e) {} $("install-box").style.display = "none"; });
+if (!standalone && !noInst() && !/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+  setTimeout(() => {          // browsers that give no install button: show manual steps
+    if (deferred || $("install-box").style.display === "block") return;
+    $("install-box").style.display = "block";
+    $("install-text").textContent = "📲 Install this app: open your browser menu (⋮) and tap “Install app” or “Add to Home screen”.";
+  }, 2500);
+}
 if (!standalone && !noInst() && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
   $("install-box").style.display = "block";
-  $("install-text").textContent = "To install on iPhone: tap the Share button (square with an arrow) in Safari, scroll down, tap “Add to Home Screen”, then “Add”.";
+  $("install-text").textContent = "📲 Install on iPhone: tap the Share button (square with an arrow) in Safari, scroll down, tap “Add to Home Screen”, then “Add”.";
 }
 
 /* ---------- wiring ---------- */
@@ -421,6 +471,19 @@ dz.addEventListener("drop", (e) => e.dataTransfer.files.length && uploadFiles(e.
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 try { $("mobile").value = localStorage.getItem("mkp_mobile") || ""; } catch (e) {}
 $("mobile").addEventListener("input", refreshMobile);
+$("btn-go").addEventListener("click", () => {
+  if (!mobileOk()) return;
+  if (!(window.google && google.accounts && google.accounts.id)) { setMsg("login-msg", "Please wait a moment and tap again.", "info"); return; }
+  setMsg("login-msg", "Opening Google… choose your account.", "info");
+  let shown = true;
+  try {
+    google.accounts.id.prompt((n) => {
+      try { if (n.isNotDisplayed() || n.isSkippedMoment()) shown = false; } catch (e) {}
+      if (!shown) { FB = true; refreshMobile(); setMsg("login-msg", "Please tap the Google button below.", "info"); }
+    });
+  } catch (e) { FB = true; refreshMobile(); }
+  setTimeout(() => { if (!S.token) { FB = true; refreshMobile(); } }, 7000);
+});
 refreshMobile();
 load();
 if (S.token && S.clients.length) afterLogin(); else { show("login"); initGoogle(); }
