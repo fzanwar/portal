@@ -67,6 +67,7 @@
   <button data-t="uploads">Recent uploads</button>
   <button data-t="log">Portal log</button>
   <button data-t="checks">Data checks</button>
+  <button data-t="invite">Invite message</button>
 </nav>
 
 <main>
@@ -109,6 +110,22 @@
           <a class="btn alt" id="d-link" target="_blank" rel="noopener" style="text-decoration:none">Open Drive folder</a>
         </div>
         <div class="msg info" id="d-msg"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <h3>Send on WhatsApp</h3>
+        <div class="count">A personal login link works once and signs the client in on their phone. No Google account needed.</div>
+        <div class="two">
+          <div><label class="f">Email the link is tied to</label><select id="k-email"></select></div>
+          <div><label class="f">Send to mobile</label><select id="k-mobile"></select></div>
+        </div>
+        <label class="f">Link valid for</label>
+        <select id="k-hours"><option value="48">48 hours</option><option value="168">7 days</option></select>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="btn-klink">Create login link</button>
+          <button class="btn alt" id="btn-kinvite">Invitation only</button>
+        </div>
+        <textarea id="k-text" class="hidden" style="margin-top:10px;min-height:190px"></textarea>
+        <div class="row hidden" id="k-actions" style="margin-top:8px"><button class="btn" id="btn-kcopy">Copy message</button><a class="btn alt" id="btn-kwa" target="_blank" rel="noopener" style="text-decoration:none">Open WhatsApp</a></div>
+        <div class="msg info" id="k-msg"></div>
         <div class="count" style="margin-top:8px">Name and PAN cannot be changed here, because the Drive folder is named after them.</div>
       </div>
     </div>
@@ -159,6 +176,17 @@
       </div>
       <div class="msg info" id="l-msg"></div>
       <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Email</th><th>Action</th><th>Detail</th></tr></thead><tbody id="l-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- INVITE -->
+  <section id="v-invite" class="hidden">
+    <div class="card">
+      <h2>Message to invite clients to the app</h2>
+      <div class="count">Edit the text if you like. “Open WhatsApp” lets you choose the contact. To send to one client with a personal login link, open the client in the Clients tab.</div>
+      <textarea id="i-text" style="min-height:300px"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="btn-icopy">Copy message</button><a class="btn alt" id="btn-iwa" target="_blank" rel="noopener" style="text-decoration:none">Open WhatsApp</a></div>
+      <div class="msg info" id="i-msg"></div>
     </div>
   </section>
 
@@ -231,12 +259,12 @@ function signOut() {
   A.token = ""; A.rows = []; A.cur = null; A.sel = {}; renderSel();
   try { sessionStorage.removeItem("mka"); } catch (e) {}
   $("bar").style.display = "none"; $("tabs").style.display = "none";
-  ["clients","acct","uploads","log","checks"].forEach((t) => $("v-" + t).classList.add("hidden"));
+  ["clients","acct","uploads","log","checks","invite"].forEach((t) => $("v-" + t).classList.add("hidden"));
   $("v-login").classList.remove("hidden");
   if (window.google && google.accounts) { google.accounts.id.disableAutoSelect(); initGoogle(); }
 }
 function tab(t) {
-  ["clients","acct","uploads","log","checks"].forEach((x) => $("v-" + x).classList.toggle("hidden", x !== t));
+  ["clients","acct","uploads","log","checks","invite"].forEach((x) => $("v-" + x).classList.toggle("hidden", x !== t));
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
   if (t === "acct") renderSel();
 }
@@ -275,6 +303,7 @@ function openClient(r) {
   $("detail").classList.remove("hidden");
   $("d-name").textContent = r.name;
   $("d-sub").textContent = r.pan + " · sheet row " + r.row;
+  fillLinkBox(r);
   $("d-contact").value = r.contact; $("d-group").value = r.group;
   $("d-emails").value = r.emails.join("\n"); $("d-mobiles").value = r.mobiles.join("\n");
   const l = $("d-link"); if (r.link) { l.setAttribute("href", r.link); l.classList.remove("hidden"); } else l.classList.add("hidden");
@@ -297,7 +326,7 @@ async function saveClient() {
   } catch (e) { msg("d-msg", e.message, "err"); }
   b.disabled = false;
 }
-function openClientQuiet(r) { $("d-emails").value = r.emails.join("\n"); $("d-mobiles").value = r.mobiles.join("\n"); $("d-contact").value = r.contact; $("d-group").value = r.group; }
+function openClientQuiet(r) { fillLinkBox(r); $("d-emails").value = r.emails.join("\n"); $("d-mobiles").value = r.mobiles.join("\n"); $("d-contact").value = r.contact; $("d-group").value = r.group; }
 
 /* ---------- accountants ---------- */
 function renderSel() {
@@ -365,6 +394,27 @@ async function loadChecks() {
   } catch (e) { msg("c-msg", e.message, "err"); }
 }
 
+/* ---------- invitation / login links ---------- */
+const SITE = "https://portal.mkanwarco.in";
+const INVITE = "Assalamoalaikum,\n\nM. K. Anwar & Co. now has a secure app where you can see and download all your tax documents prepared by us, such as ITR-V, computation and financials.\n\nHow to start:\n1. Open this link in Chrome (Android) or Safari (iPhone): " + SITE + "\n2. Tap the blue \"Install app\" button at the top. On iPhone: tap Share, then \"Add to Home Screen\".\n3. Enter your registered mobile number.\n4. Tap \"Continue with Google\" and choose the Google account registered with us. If you have no Google account, tap \"No Google account? Email me a login link\".\n\nHow to see and download your documents:\n- After signing in, tap \"From M. K. Anwar & Co\".\n- Open the folder you need (for example the financial year), then tap \"Download\" next to the file.\n- If you have more than one client name, tap \"Switch client\" at the top.\n\nYou can also send us documents from the same app, using \"Send to us\".\n\nYour documents are visible only to you and our office. If you face any problem, WhatsApp us on 9831140809.\n\nRegards,\nM. K. Anwar & Co.\nChartered Accountants";
+function linkText(url, hours) {
+  return "Assalamoalaikum,\n\nTap this link to open your M. K. Anwar & Co. client portal and see or download your documents:\n" + url + "\n\nThe link works once and is valid for " + (hours >= 168 ? "7 days" : hours + " hours") + ". After you open it, you stay signed in on your phone. To install the app, tap \"Install app\" at the top (iPhone: Share, then Add to Home Screen).\n\nHelp: WhatsApp 9831140809.\nM. K. Anwar & Co., Chartered Accountants";
+}
+function waHref(mobile, text) { return "https://wa.me/" + (mobile ? "91" + mobile : "") + "?text=" + encodeURIComponent(text); }
+function fillLinkBox(r) {
+  const fe = $("k-email"), fm = $("k-mobile"); fe.textContent = ""; fm.textContent = "";
+  r.emails.forEach((e) => fe.appendChild(el("option", { value:e, text:e })));
+  r.mobiles.forEach((m) => fm.appendChild(el("option", { value:m, text:m })));
+  $("k-text").classList.add("hidden"); $("k-actions").classList.add("hidden"); msg("k-msg", "");
+}
+function showText(text, mobile) {
+  const t = $("k-text"); t.value = text; t.classList.remove("hidden"); $("k-actions").classList.remove("hidden");
+  $("btn-kwa").setAttribute("href", waHref(mobile, text));
+}
+async function copyText(text, id) {
+  try { await navigator.clipboard.writeText(text); msg(id, "Copied.", "ok"); } catch (e) { msg(id, "Could not copy. Select the text and copy it by hand.", "err"); }
+}
+
 /* ---------- wiring ---------- */
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.t)));
 $("btn-out").addEventListener("click", signOut);
@@ -376,6 +426,24 @@ $("btn-selclear").addEventListener("click", () => { A.sel = {}; renderSel(); ren
 $("btn-aadd").addEventListener("click", () => bulk("add"));
 $("btn-arem").addEventListener("click", () => bulk("remove"));
 $("btn-afind").addEventListener("click", () => { const m = $("a-email").value.trim() || $("a-mobile").value.trim(); if (!m) { msg("a-msg", "Enter the email or mobile first.", "err"); return; } tab("clients"); $("q").value = m; runSearch(); });
+$("btn-klink").addEventListener("click", async () => {
+  if (!A.cur) return;
+  const email = $("k-email").value, mobile = $("k-mobile").value;
+  if (!email || !mobile) { msg("k-msg", "This client needs at least one email and one mobile saved first.", "err"); return; }
+  const b = $("btn-klink"); b.disabled = true; msg("k-msg", "Creating link…", "info");
+  try {
+    const j = await api("adminLink", { row:A.cur.row, pan:A.cur.pan, email:email, mobile:mobile, hours:Number($("k-hours").value) });
+    showText(linkText(j.url, j.hours), j.mobile);
+    msg("k-msg", "Link created. It works once. Send it only to this client’s own phone.", "ok");
+  } catch (e) { msg("k-msg", e.message, "err"); }
+  b.disabled = false;
+});
+$("btn-kinvite").addEventListener("click", () => { showText(INVITE, $("k-mobile").value); msg("k-msg", "", "info"); });
+$("btn-kcopy").addEventListener("click", () => copyText($("k-text").value, "k-msg"));
+$("k-text").addEventListener("input", () => $("btn-kwa").setAttribute("href", waHref($("k-mobile").value, $("k-text").value)));
+$("i-text").value = INVITE; $("btn-iwa").setAttribute("href", waHref("", INVITE));
+$("i-text").addEventListener("input", () => $("btn-iwa").setAttribute("href", waHref("", $("i-text").value)));
+$("btn-icopy").addEventListener("click", () => copyText($("i-text").value, "i-msg"));
 $("btn-uploads").addEventListener("click", loadUploads);
 $("btn-log").addEventListener("click", loadLog);
 $("btn-checks").addEventListener("click", loadChecks);
